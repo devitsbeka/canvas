@@ -65,5 +65,15 @@ fi
 export OD_DATA_DIR="$ROOT/od-data"
 export OD_ALLOWED_ORIGINS="https://${RUNPOD_POD_ID}-7456.proxy.runpod.net${OD_EXTRA_ORIGINS:+,$OD_EXTRA_ORIGINS}"
 
+# Record a "Don't share" telemetry decision so no usage data or conversation
+# content is sent anywhere and the consent prompt never appears.
+runuser -u node --preserve-environment -- node -e '
+const fs=require("fs"),p=process.env.OD_DATA_DIR+"/app-config.json";
+let c={};try{c=JSON.parse(fs.readFileSync(p,"utf8"))}catch{}
+c.telemetry={metrics:false,content:false,artifactManifest:false};
+c.installationId=null;
+if(c.privacyDecisionAt==null)c.privacyDecisionAt=Date.now();
+fs.writeFileSync(p,JSON.stringify(c,null,2));'
+
 cd "$SRC"
 exec tini -- runuser -u node --preserve-environment -- node apps/daemon/dist/cli.js --no-open

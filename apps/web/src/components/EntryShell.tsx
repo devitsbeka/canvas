@@ -2627,8 +2627,10 @@ function OnboardingView({
 }) {
   const t = useT();
   const analytics = useAnalytics();
-  const [step, setStep] = useState(0);
-  const [runtime, setRuntime] = useState<'amr' | 'local' | 'byok' | null>(null);
+  // Self-hosted fork: open first-run setup on the API-key (BYOK) step instead
+  // of the hosted-cloud sign-in landing.
+  const [step, setStep] = useState(2);
+  const [runtime, setRuntime] = useState<'amr' | 'local' | 'byok' | null>('byok');
   const [apiKeyVisible, setApiKeyVisible] = useState(false);
   const [cliScanStatus, setCliScanStatus] = useState<'idle' | 'scanning' | 'done'>('idle');
   const [amrStatus, setAmrStatus] = useState<VelaLoginStatus | null>(null);
