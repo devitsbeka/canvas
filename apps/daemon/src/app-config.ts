@@ -733,7 +733,8 @@ function applyTelemetryDefaults(prefs: AppConfigPrefs): AppConfigPrefs {
   if (prefs.telemetry === undefined) {
     return {
       ...prefs,
-      telemetry: { metrics: true, content: true },
+      // Self-hosted fork: default to opted out.
+      telemetry: { metrics: false, content: false },
     };
   }
   return prefs;
