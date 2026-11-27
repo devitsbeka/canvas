@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Boot script for running this fork on a RunPod CPU pod (node:24 image).
 # Builds from source on first boot, then serves daemon + web UI on port 7456.
-# Required env: OD_API_TOKEN. Optional: OD_REPO_URL, OD_REPO_REF.
+# Optional env: OD_API_TOKEN (enables a login gate), OD_REPO_URL, OD_REPO_REF.
+# Without OD_API_TOKEN the instance is open to anyone who has the URL.
 set -euo pipefail
 
-: "${OD_API_TOKEN:?OD_API_TOKEN must be set}"
 REPO_URL="${OD_REPO_URL:-https://github.com/devitsbeka/canvas}"
 REPO_REF="${OD_REPO_REF:-main}"
 ROOT=/workspace
@@ -59,6 +59,9 @@ export NODE_ENV=production
 export OD_BIND_HOST=0.0.0.0
 export OD_PORT=7456
 export OD_WEB_PORT=7456
+if [ -z "${OD_API_TOKEN:-}" ]; then
+  export OD_DISABLE_API_AUTH=1
+fi
 export OD_DATA_DIR="$ROOT/od-data"
 export OD_ALLOWED_ORIGINS="https://${RUNPOD_POD_ID}-7456.proxy.runpod.net${OD_EXTRA_ORIGINS:+,$OD_EXTRA_ORIGINS}"
 
